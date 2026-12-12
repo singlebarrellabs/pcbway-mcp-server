@@ -59,9 +59,11 @@ jobs:
       # Cancels superseded PR runs only. Never cancel a push to main:
       # cancellation kills the whole run, including its `publish` job, and the
       # follow-up non-shipping push would then skip — losing the release.
-      # github.head_ref is set only on pull_request events, so main pushes and
+      # The PR number is set only on pull_request events, so main pushes and
       # tag pushes fall back to the unique run id and never cancel each other.
-      group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+      # It is unique per PR, unlike github.head_ref, which two fork PRs can
+      # share.
+      group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
